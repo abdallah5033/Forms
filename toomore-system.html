@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Toomore — Booking System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E6;min-height:100vh;}
+
+/* NAV */
+.nav{background:#1A5C54;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-logo span{color:#F0EAD6;font-size:18px;font-weight:700;letter-spacing:1px;}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:#9DC5BB;border:none;background:transparent;transition:all .2s;}
+.nav-tab.active{background:rgba(240,234,214,.15);color:#F0EAD6;}
+.nav-tab:hover:not(.active){color:#F0EAD6;}
+
+/* VIEWS */
+.view{display:none;padding:2rem;}
+.view.active{display:block;}
+
+/* ---- FORM STYLES ---- */
+.form-card{max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:0.5px solid #ddd5c0;}
+.form-header{background:#1A5C54;padding:1.75rem 2rem 1.25rem;display:flex;align-items:center;gap:14px;}
+.form-header .logo-svg{width:44px;height:44px;}
+.form-header h1{font-size:20px;font-weight:700;color:#F0EAD6;letter-spacing:1px;}
+.form-header p{font-size:12px;color:#9DC5BB;margin-top:2px;}
+.progress{background:#1A5C54;padding:0 2rem .75rem;display:flex;gap:5px;}
+.ps{height:3px;flex:1;border-radius:2px;background:rgba(240,234,214,.2);transition:background .3s;}
+.ps.active{background:#C67B1A;}
+.ps.done{background:#F0EAD6;}
+.form-body{padding:1.75rem 2rem;}
+.page{display:none;}
+.page.active{display:block;}
+.page-title{font-size:15px;font-weight:700;color:#1A5C54;margin-bottom:1.25rem;padding-bottom:.6rem;border-bottom:2px solid #C67B1A;display:flex;align-items:center;gap:7px;}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:12px;font-weight:700;color:#4A2008;margin-bottom:5px;letter-spacing:.2px;}
+.field label .req{color:#C67B1A;margin-left:2px;}
+.field input,.field textarea,.field select{width:100%;padding:9px 12px;border:1.5px solid #C9B89A;border-radius:9px;font-size:13px;font-family:inherit;background:#fff;color:#2A1A08;transition:border-color .2s;outline:none;}
+.field input:focus,.field textarea:focus{border-color:#1A5C54;box-shadow:0 0 0 3px rgba(26,92,84,.1);}
+.field textarea{resize:vertical;min-height:72px;}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+.choice-card{border:2px solid #C9B89A;border-radius:11px;padding:1.1rem .9rem;cursor:pointer;background:#fff;text-align:center;transition:all .2s;}
+.choice-card:hover{border-color:#1A5C54;background:#EAF3EF;}
+.choice-card.selected{border-color:#C67B1A;background:#FDF3E3;box-shadow:0 0 0 3px rgba(198,123,26,.13);}
+.choice-card .ci{font-size:26px;margin-bottom:6px;color:#1A5C54;display:block;}
+.choice-card.selected .ci{color:#C67B1A;}
+.choice-card .cl{font-size:13px;font-weight:700;color:#2A1A08;}
+.choice-card .cs{font-size:11px;color:#888;margin-top:2px;}
+.btn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:1.5rem;padding-top:1rem;border-top:0.5px solid #D4C5A9;}
+.btn{padding:9px 20px;border-radius:9px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.btn-back{background:transparent;border:1.5px solid #9DC5BB;color:#1A5C54;}
+.btn-back:hover{background:#EAF3EF;}
+.btn-next{background:#1A5C54;color:#F0EAD6;}
+.btn-next:hover{background:#144A43;}
+.btn-next:disabled{background:#9DC5BB;cursor:not-allowed;}
+.btn-submit{background:#C67B1A;color:#fff;}
+.btn-submit:hover{background:#A5630F;}
+.err{font-size:11px;color:#A32D2D;margin-top:3px;display:none;}
+.success-box{text-align:center;padding:2rem 0;}
+.success-box .s-icon{width:56px;height:56px;border-radius:50%;background:#EAF3EF;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:28px;color:#1A5C54;}
+.success-box h2{font-size:18px;font-weight:700;color:#1A5C54;}
+.success-box p{font-size:13px;color:#666;margin-top:6px;}
+.ref-box{margin-top:1rem;padding:.75rem;background:#FDF3E3;border-radius:9px;border:1px solid #E8C88A;font-size:12px;color:#4A2008;}
+.coming-soon{background:#FDF3E3;border:1.5px dashed #C67B1A;border-radius:11px;padding:1.5rem;text-align:center;font-size:13px;color:#4A2008;}
+
+/* ---- ADMIN STYLES ---- */
+.admin-wrap{max-width:900px;margin:0 auto;}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.admin-header h2{font-size:20px;font-weight:700;color:#1A5C54;}
+.admin-header p{font-size:12px;color:#888;margin-top:2px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:#fff;border-radius:11px;padding:1rem;border:0.5px solid #ddd5c0;}
+.stat-card .sv{font-size:26px;font-weight:700;color:#1A5C54;line-height:1;}
+.stat-card .sl{font-size:11px;color:#888;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.stat-card.amber .sv{color:#C67B1A;}
+.stat-card.red .sv{color:#7A1C1C;}
+.filter-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap;}
+.filter-row input,.filter-row select{padding:7px 11px;border:1.5px solid #C9B89A;border-radius:8px;font-size:12px;font-family:inherit;background:#fff;color:#2A1A08;outline:none;}
+.filter-row input:focus,.filter-row select:focus{border-color:#1A5C54;}
+.filter-row input{flex:1;min-width:160px;}
+.table-wrap{background:#fff;border-radius:12px;border:0.5px solid #ddd5c0;overflow:hidden;}
+.res-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
+.res-table th{background:#1A5C54;color:#F0EAD6;padding:10px 12px;text-align:left;font-weight:700;font-size:11px;letter-spacing:.4px;text-transform:uppercase;}
+.res-table td{padding:10px 12px;border-bottom:0.5px solid #E8E0D0;color:#2A1A08;vertical-align:top;word-break:break-word;}
+.res-table tr:last-child td{border-bottom:none;}
+.res-table tr:hover td{background:#FDF9F4;}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px;}
+.badge-occ{background:#EAF3EF;color:#0F6E56;}
+.badge-qty{background:#FDF3E3;color:#854F0B;}
+.badge-new{background:#FDF3E3;color:#854F0B;}
+.badge-reviewed{background:#EAF3EF;color:#0F6E56;}
+.action-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid #C9B89A;background:transparent;color:#1A5C54;font-family:inherit;transition:all .2s;margin-right:4px;}
+.action-btn:hover{background:#EAF3EF;border-color:#1A5C54;}
+.action-btn.del{border-color:#e8b4b4;color:#7A1C1C;}
+.action-btn.del:hover{background:#fdf0f0;border-color:#7A1C1C;}
+.empty-state{text-align:center;padding:3rem;color:#888;font-size:13px;}
+.empty-state .e-icon{font-size:36px;color:#C9B89A;display:block;margin-bottom:.75rem;}
+
+/* MODAL */
+.modal-bg{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,40,35,.45);z-index:100;align-items:flex-start;justify-content:center;padding-top:2rem;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:1.5rem;max-width:520px;width:100%;border:0.5px solid #ddd5c0;max-height:80vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:700;color:#1A5C54;margin-bottom:1rem;padding-bottom:.6rem;border-bottom:2px solid #C67B1A;}
+.modal-row{display:flex;gap:8px;margin-bottom:.6rem;font-size:12px;}
+.modal-row .mk{color:#888;font-weight:600;min-width:110px;flex-shrink:0;}
+.modal-row .mv{color:#2A1A08;}
+.modal-close{float:right;background:transparent;border:none;font-size:18px;color:#888;cursor:pointer;padding:0 4px;}
+.modal-close:hover{color:#1A5C54;}
+
+/* STATUS SELECT */
+.status-sel{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;border:1.5px solid #C9B89A;background:#fff;cursor:pointer;font-family:inherit;color:#2A1A08;}
+
+/* NOTIFICATION BADGE */
+.notif{background:#C67B1A;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px;margin-left:6px;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="7" fill="#C67B1A" opacity="0.2"/>
+      <line x1="13" y1="26" x2="13" y2="14" stroke="#F0EAD6" stroke-width="2" stroke-linecap="round"/>
+      <line x1="19" y1="26" x2="19" y2="14" stroke="#F0EAD6" stroke-width="2" stroke-linecap="round"/>
+      <line x1="16" y1="26" x2="16" y2="14" stroke="#F0EAD6" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16 14 C16 14 9 14 9 7 C9 7 12 11 16 11 C20 11 23 7 23 7 C23 14 16 14 16 14Z" fill="#F0EAD6"/>
+    </svg>
+    <span>TOOMORE</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('form-view',this)">📋 Book Now</button>
+    <button class="nav-tab" onclick="showView('admin-view',this)">🗂 Admin Dashboard <span class="notif" id="newBadge">0</span></button>
+  </div>
+</div>
+
+<!-- ========== FORM VIEW ========== -->
+<div class="view active" id="form-view">
+  <div class="form-card">
+    <div class="form-header">
+      <svg class="logo-svg" viewBox="0 0 44 44" fill="none">
+        <rect width="44" height="44" rx="9" fill="#C67B1A" opacity="0.15"/>
+        <line x1="17" y1="36" x2="17" y2="18" stroke="#F0EAD6" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="22" y1="36" x2="22" y2="18" stroke="#F0EAD6" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="27" y1="36" x2="27" y2="18" stroke="#F0EAD6" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M22 18 C22 18 12 18 12 9 C12 9 16 15 22 15 C28 15 32 9 32 9 C32 18 22 18 22 18Z" fill="#F0EAD6"/>
+      </svg>
+      <div>
+        <h1>TOOMORE</h1>
+        <p>Premium Dates — Order Request</p>
+      </div>
+    </div>
+    <div class="progress" id="progressBar">
+      <div class="ps active" id="ps0"></div>
+      <div class="ps" id="ps1"></div>
+      <div class="ps" id="ps2"></div>
+    </div>
+    <div class="form-body">
+
+      <!-- PAGE 0 -->
+      <div class="page active" id="page0">
+        <div class="page-title">What brings you here?</div>
+        <p style="font-size:12px;color:#666;margin-bottom:1rem;">Select the option that best describes your need.</p>
+        <div class="choice-grid">
+          <div class="choice-card" id="card-occasion" onclick="selectType('occasion')">
+            <span class="ci">🎉</span>
+            <div class="cl">I have an Occasion</div>
+            <div class="cs">Wedding, event, celebration…</div>
+          </div>
+          <div class="choice-card" id="card-quantity" onclick="selectType('quantity')">
+            <span class="ci">📦</span>
+            <div class="cl">Need Quantities</div>
+            <div class="cs">Bulk order, resale, gifting</div>
+          </div>
+        </div>
+        <div class="err" id="err0" style="display:none;">Please select one option to continue.</div>
+        <div class="btn-row">
+          <button class="btn btn-next" id="btn0" onclick="goNext(0)" disabled>Next →</button>
+        </div>
+      </div>
+
+      <!-- PAGE 1A: OCCASION -->
+      <div class="page" id="page1a">
+        <div class="page-title">🎉 Occasion Details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label>Your Name <span class="req">*</span></label>
+            <input type="text" id="occ_name" placeholder="Full name"/>
+            <div class="err" id="err_occ_name">Required</div>
+          </div>
+          <div class="field">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="occ_phone" placeholder="+966 5X XXX XXXX"/>
+            <div class="err" id="err_occ_phone">Required</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label>Occasion Type <span class="req">*</span></label>
+            <input type="text" id="occ_type" placeholder="e.g. Wedding, Corporate…"/>
+            <div class="err" id="err_occ_type">Required</div>
+          </div>
+          <div class="field">
+            <label>Occasion Name / Title <span class="req">*</span></label>
+            <input type="text" id="occ_title" placeholder="e.g. Ali & Sara Wedding"/>
+            <div class="err" id="err_occ_title">Required</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label>Date of Occasion <span class="req">*</span></label>
+            <input type="date" id="occ_date"/>
+            <div class="err" id="err_occ_date">Required</div>
+          </div>
+          <div class="field">
+            <label>Location <span class="req">*</span></label>
+            <input type="text" id="occ_location" placeholder="City, venue…"/>
+            <div class="err" id="err_occ_location">Required</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Describe the Occasion <span class="req">*</span></label>
+          <textarea id="occ_desc" placeholder="Tell us about the event and what you need…"></textarea>
+          <div class="err" id="err_occ_desc">Required</div>
+        </div>
+        <div class="field">
+          <label>Quantity Needed <span class="req">*</span></label>
+          <input type="text" id="occ_qty" placeholder="e.g. 200 boxes, 50 kg…"/>
+          <div class="err" id="err_occ_qty">Required</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-back" onclick="goBack()">← Back</button>
+          <button class="btn btn-submit" onclick="submitForm('occasion')">Submit Request ✓</button>
+        </div>
+      </div>
+
+      <!-- PAGE 1B: QUANTITIES -->
+      <div class="page" id="page1b">
+        <div class="page-title">📦 Quantity Order Details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label>Your Name <span class="req">*</span></label>
+            <input type="text" id="qty_name" placeholder="Full name"/>
+            <div class="err" id="err_qty_name">Required</div>
+          </div>
+          <div class="field">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="qty_phone" placeholder="+966 5X XXX XXXX"/>
+            <div class="err" id="err_qty_phone">Required</div>
+          </div>
+        </div>
+        <div class="coming-soon" style="margin-bottom:1rem;">
+          ➕ Add your quantity-specific fields here.<br>
+          <span style="font-size:11px;color:#888;display:block;margin-top:4px;">This page is fully wired and will save to the admin dashboard.</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-back" onclick="goBack()">← Back</button>
+          <button class="btn btn-submit" onclick="submitForm('quantity')">Submit Request ✓</button>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="page" id="pageSuccess">
+        <div class="success-box">
+          <div class="s-icon">✓</div>
+          <h2>Request Submitted!</h2>
+          <p>Thank you for reaching out to Toomore.<br>Our team will contact you shortly.</p>
+          <div class="ref-box" id="refBox"></div>
+          <div class="btn-row" style="justify-content:center;border:none;margin-top:1rem;">
+            <button class="btn btn-next" onclick="resetForm()">Submit Another Request</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN VIEW ========== -->
+<div class="view" id="admin-view">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div>
+        <h2>Reservations Dashboard</h2>
+        <p id="adminSubtitle">Loading reservations…</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-back" style="font-size:12px;" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-next" style="font-size:12px;" onclick="loadAdmin()">↺ Refresh</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="sv" id="st-total">—</div><div class="sl">Total</div></div>
+      <div class="stat-card amber"><div class="sv" id="st-occ">—</div><div class="sl">Occasions</div></div>
+      <div class="stat-card" style="--sv-color:#854F0B"><div class="sv" id="st-qty" style="color:#854F0B;">—</div><div class="sl">Quantities</div></div>
+      <div class="stat-card red"><div class="sv" id="st-new">—</div><div class="sl">New</div></div>
+    </div>
+
+    <div class="filter-row">
+      <input type="text" id="searchInput" placeholder="Search by name, phone, occasion…" oninput="renderTable()"/>
+      <select id="typeFilter" onchange="renderTable()">
+        <option value="">All Types</option>
+        <option value="occasion">Occasion</option>
+        <option value="quantity">Quantity</option>
+      </select>
+      <select id="statusFilter" onchange="renderTable()">
+        <option value="">All Statuses</option>
+        <option value="New">New</option>
+        <option value="Reviewed">Reviewed</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th style="width:14%">Date</th>
+            <th style="width:16%">Name</th>
+            <th style="width:13%">Phone</th>
+            <th style="width:12%">Type</th>
+            <th style="width:20%">Details</th>
+            <th style="width:12%">Status</th>
+            <th style="width:13%">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="7" class="empty-state"><span class="e-icon">📋</span>Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div style="position:relative;">
+  <div class="modal-bg" id="modalBg">
+    <div class="modal" id="modalContent">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3 id="modalTitle">Reservation Details</h3>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'toomore_reservations';
+
+function getReservations(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }
+  catch(e){ return []; }
+}
+
+function saveReservations(arr){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+
+let allData = [];
+let selectedType = null;
+
+function showView(id, btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='admin-view') loadAdmin();
+}
+
+function setProgress(step){
+  [0,1,2].forEach(i=>{
+    const el=document.getElementById('ps'+i);
+    el.className='ps'+(i<step?' done':i===step?' active':'');
+  });
+}
+
+function showPage(id, step){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  setProgress(step);
+}
+
+function selectType(type){
+  selectedType=type;
+  document.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('card-'+type).classList.add('selected');
+  document.getElementById('btn0').disabled=false;
+  document.getElementById('err0').style.display='none';
+}
+
+function goNext(from){
+  if(from===0){
+    if(!selectedType){ document.getElementById('err0').style.display='block'; return; }
+    showPage(selectedType==='occasion'?'page1a':'page1b', 1);
+  }
+}
+
+function goBack(){ showPage('page0',0); }
+
+function vf(id,errId,check){
+  const v=document.getElementById(id).value.trim();
+  const ok=check(v);
+  document.getElementById(errId).style.display=ok?'none':'block';
+  return ok;
+}
+
+function submitForm(type){
+  if(type==='occasion'){
+    const checks=[
+      vf('occ_name','err_occ_name',v=>v.length>1),
+      vf('occ_phone','err_occ_phone',v=>v.length>5),
+      vf('occ_type','err_occ_type',v=>v.length>1),
+      vf('occ_title','err_occ_title',v=>v.length>1),
+      vf('occ_date','err_occ_date',v=>v.length>0),
+      vf('occ_location','err_occ_location',v=>v.length>1),
+      vf('occ_desc','err_occ_desc',v=>v.length>3),
+      vf('occ_qty','err_occ_qty',v=>v.length>0),
+    ];
+    if(!checks.every(Boolean)) return;
+    const rec={
+      id:'TM-'+Date.now(),
+      submittedAt: new Date().toISOString(),
+      type:'occasion',
+      status:'New',
+      name:document.getElementById('occ_name').value.trim(),
+      phone:document.getElementById('occ_phone').value.trim(),
+      occasionType:document.getElementById('occ_type').value.trim(),
+      occasionTitle:document.getElementById('occ_title').value.trim(),
+      date:document.getElementById('occ_date').value,
+      location:document.getElementById('occ_location').value.trim(),
+      description:document.getElementById('occ_desc').value.trim(),
+      quantity:document.getElementById('occ_qty').value.trim(),
+    };
+    saveRecord(rec);
+  } else {
+    const checks=[
+      vf('qty_name','err_qty_name',v=>v.length>1),
+      vf('qty_phone','err_qty_phone',v=>v.length>5),
+    ];
+    if(!checks.every(Boolean)) return;
+    const rec={
+      id:'TM-'+Date.now(),
+      submittedAt: new Date().toISOString(),
+      type:'quantity',
+      status:'New',
+      name:document.getElementById('qty_name').value.trim(),
+      phone:document.getElementById('qty_phone').value.trim(),
+      description:'Quantity order request',
+      quantity:'—',
+    };
+    saveRecord(rec);
+  }
+}
+
+function saveRecord(rec){
+  const arr=getReservations();
+  arr.unshift(rec);
+  saveReservations(arr);
+  document.getElementById('refBox').innerHTML='Your reference number: <strong>'+rec.id+'</strong>';
+  showPage('pageSuccess',2);
+  updateNewBadge();
+}
+
+function resetForm(){
+  selectedType=null;
+  document.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('btn0').disabled=true;
+  ['occ_name','occ_phone','occ_type','occ_title','occ_date','occ_location','occ_desc','occ_qty','qty_name','qty_phone'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  showPage('page0',0);
+}
+
+function loadAdmin(){
+  allData=getReservations();
+  const total=allData.length;
+  const occ=allData.filter(r=>r.type==='occasion').length;
+  const qty=allData.filter(r=>r.type==='quantity').length;
+  const newCount=allData.filter(r=>r.status==='New').length;
+  document.getElementById('st-total').textContent=total;
+  document.getElementById('st-occ').textContent=occ;
+  document.getElementById('st-qty').textContent=qty;
+  document.getElementById('st-new').textContent=newCount;
+  document.getElementById('adminSubtitle').textContent=total+' total reservation'+(total!==1?'s':'');
+  updateNewBadge();
+  renderTable();
+}
+
+function updateNewBadge(){
+  const n=getReservations().filter(r=>r.status==='New').length;
+  document.getElementById('newBadge').textContent=n;
+}
+
+function renderTable(){
+  const search=(document.getElementById('searchInput').value||'').toLowerCase();
+  const typeF=document.getElementById('typeFilter').value;
+  const statusF=document.getElementById('statusFilter').value;
+  let filtered=allData.filter(r=>{
+    const txt=(r.name+' '+r.phone+' '+(r.occasionTitle||'')+' '+(r.occasionType||'')).toLowerCase();
+    return (!search||txt.includes(search))&&(!typeF||r.type===typeF)&&(!statusF||r.status===statusF);
+  });
+  const tbody=document.getElementById('tableBody');
+  if(!filtered.length){
+    tbody.innerHTML='<tr><td colspan="7" class="empty-state"><span class="e-icon">📋</span>No reservations found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML=filtered.map(r=>{
+    const d=new Date(r.submittedAt);
+    const dateStr=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const detail=r.type==='occasion'?(r.occasionTitle||r.occasionType||'—'):'Bulk order';
+    return `<tr>
+      <td style="color:#666;">${dateStr}</td>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>${esc(r.phone)}</td>
+      <td><span class="badge badge-${r.type}">${r.type==='occasion'?'Occasion':'Quantity'}</span></td>
+      <td style="color:#555;">${esc(detail)}</td>
+      <td>
+        <select class="status-sel" onchange="updateStatus('${r.id}',this.value)">
+          <option${r.status==='New'?' selected':''}>New</option>
+          <option${r.status==='Reviewed'?' selected':''}>Reviewed</option>
+        </select>
+      </td>
+      <td>
+        <button class="action-btn" onclick="viewRecord('${r.id}')">View</button>
+        <button class="action-btn del" onclick="deleteRecord('${r.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function updateStatus(id,status){
+  const arr=getReservations();
+  const rec=arr.find(r=>r.id===id);
+  if(rec){ rec.status=status; saveReservations(arr); allData=arr; updateNewBadge(); }
+}
+
+function deleteRecord(id){
+  if(!confirm('Delete this reservation?')) return;
+  const arr=getReservations().filter(r=>r.id!==id);
+  saveReservations(arr);
+  allData=arr;
+  loadAdmin();
+}
+
+function viewRecord(id){
+  const rec=getReservations().find(r=>r.id===id);
+  if(!rec) return;
+  const rows=[
+    ['Reference',rec.id],
+    ['Submitted',new Date(rec.submittedAt).toLocaleString()],
+    ['Type',rec.type==='occasion'?'Occasion':'Quantity Order'],
+    ['Name',rec.name],
+    ['Phone',rec.phone],
+    rec.occasionType?['Occasion Type',rec.occasionType]:null,
+    rec.occasionTitle?['Occasion Title',rec.occasionTitle]:null,
+    rec.date?['Event Date',rec.date]:null,
+    rec.location?['Location',rec.location]:null,
+    rec.description?['Description',rec.description]:null,
+    rec.quantity?['Quantity Needed',rec.quantity]:null,
+    ['Status',rec.status],
+  ].filter(Boolean);
+  document.getElementById('modalTitle').textContent='Reservation — '+rec.id;
+  document.getElementById('modalBody').innerHTML=rows.map(([k,v])=>`<div class="modal-row"><span class="mk">${k}</span><span class="mv">${esc(v)}</span></div>`).join('');
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); }
+
+function exportCSV(){
+  const arr=getReservations();
+  if(!arr.length){ alert('No reservations to export.'); return; }
+  const headers=['ID','Submitted','Type','Status','Name','Phone','Occasion Type','Occasion Title','Event Date','Location','Description','Quantity'];
+  const rows=arr.map(r=>[r.id,r.submittedAt,r.type,r.status,r.name,r.phone,r.occasionType||'',r.occasionTitle||'',r.date||'',r.location||'',r.description||'',r.quantity||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='toomore-reservations-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+updateNewBadge();
+</script>
+</body>
+</html>
